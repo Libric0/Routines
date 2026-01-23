@@ -83,11 +83,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 18)),
 
-        colorScheme: .fromSeed(seedColor: Colors.teal),
+        colorScheme: .fromSeed(seedColor: Colors.redAccent),
         extensions: [
           TodoColorTheme(
             primaryColors: {
-              'r': Colors.red,
+              'r': Colors.redAccent,
               'o': Colors.orange,
               'y': Colors.amber,
               'g': Colors.green,
@@ -96,7 +96,7 @@ class MyApp extends StatelessWidget {
               'p': Colors.purple,
             },
             accentColors: const {
-              'r': Colors.red,
+              'r': Colors.redAccent,
               'o': Colors.orange,
               'y': Colors.amber,
               'g': Colors.green,
@@ -105,7 +105,7 @@ class MyApp extends StatelessWidget {
               'p': Colors.purple,
             },
             backgroundColors: const {
-              'r': Colors.red,
+              'r': Colors.redAccent,
               'o': Colors.orange,
               'y': Colors.amber,
               'g': Colors.green,

@@ -417,7 +417,7 @@ class _ListsOverviewGridTileState extends State<ListsOverviewGridTile> {
               clipBehavior: Clip.antiAlias,
               elevation: 5,
               child: InkWell(
-                onTap: () => {
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => TodoListFlexView(
@@ -425,7 +425,7 @@ class _ListsOverviewGridTileState extends State<ListsOverviewGridTile> {
                         widget.routeObserver,
                       ),
                     ),
-                  ),
+                  );
                 },
                 child: Ink(
                   color: Theme.of(context)
@@ -473,6 +473,12 @@ class _ListsOverviewGridTileState extends State<ListsOverviewGridTile> {
                                                 .primaryColors[widget
                                                 .todoList
                                                 .color],
+                                        backgroundColor: Color.fromRGBO(
+                                          220,
+                                          220,
+                                          220,
+                                          1,
+                                        ),
                                       ),
                                 ),
                               ),

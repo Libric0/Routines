@@ -9,7 +9,6 @@
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
-import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
 import 'package:routines/models/todo_list.dart';
 
 class TodoListFocusView extends StatefulWidget {
@@ -125,16 +124,15 @@ class _TodoListFocusViewState extends State<TodoListFocusView> {
                 IconButton(
                   onPressed: _currentPage == 0
                       ? null
-                      : () => {
-                          if (_currentPage != 0)
-                            {
-                              widget.todoList[_currentPage - 1].checked = false,
-                              pageController.animateToPage(
-                                0,
-                                duration: Duration(milliseconds: 200),
-                                curve: Curves.ease,
-                              ),
-                            },
+                      : () {
+                          if (_currentPage != 0) {
+                            widget.todoList.reset();
+                            pageController.animateToPage(
+                              0,
+                              duration: Duration(milliseconds: 200),
+                              curve: Curves.ease,
+                            );
+                          }
                         },
                   tooltip: 'Restart Routine',
                   icon: Icon(Icons.restart_alt),
@@ -142,16 +140,18 @@ class _TodoListFocusViewState extends State<TodoListFocusView> {
                 IconButton(
                   onPressed: _currentPage == 0
                       ? null
-                      : () => {
-                          if (_currentPage != 0)
-                            {
-                              widget.todoList[_currentPage - 1].checked = false,
-                              pageController.animateToPage(
-                                _currentPage - 1,
-                                duration: Duration(milliseconds: 200),
-                                curve: Curves.ease,
-                              ),
-                            },
+                      : () {
+                          if (_currentPage != 0) {
+                            widget.todoList.setItemChecked(
+                              _currentPage - 1,
+                              false,
+                            );
+                            pageController.animateToPage(
+                              _currentPage - 1,
+                              duration: Duration(milliseconds: 200),
+                              curve: Curves.ease,
+                            );
+                          }
                         },
                   tooltip: 'Undo Check',
                   icon: Icon(Icons.undo),
@@ -171,6 +171,7 @@ class _TodoListFocusViewState extends State<TodoListFocusView> {
                   value: value,
                   borderRadius: BorderRadius.circular(8),
                   minHeight: 16,
+                  color: Colors.redAccent,
                 ),
               ),
             ),
@@ -189,7 +190,7 @@ class _TodoListFocusViewState extends State<TodoListFocusView> {
                           duration: Duration(milliseconds: 200),
                           curve: Curves.ease,
                         );
-                        widget.todoList[i].checked = true;
+                        widget.todoList.setItemChecked(i, true);
                       },
                     ),
                   RoutineCompletedPage(() {
@@ -283,7 +284,7 @@ class RoutineCompletedPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(
-              'Return to Flexible View',
+              'Go Back',
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
