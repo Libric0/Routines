@@ -8,6 +8,7 @@
 //
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:routines/hive/hive_registrar.g.dart';
 import 'package:routines/models/todo_list.dart';
@@ -77,46 +78,65 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final RouteObserver<ModalRoute<void>> routeObserver =
         RouteObserver<ModalRoute<void>>();
-    return MaterialApp(
-      navigatorObservers: [routeObserver],
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 18)),
-
-        colorScheme: .fromSeed(seedColor: Colors.redAccent),
-        extensions: [
-          TodoColorTheme(
-            primaryColors: {
-              'r': Colors.redAccent,
-              'o': Colors.orange,
-              'y': Colors.amber,
-              'g': Colors.green,
-              't': Colors.teal,
-              'b': Colors.blue,
-              'p': Colors.purple,
-            },
-            accentColors: const {
-              'r': Colors.redAccent,
-              'o': Colors.orange,
-              'y': Colors.amber,
-              'g': Colors.green,
-              't': Colors.teal,
-              'b': Colors.blue,
-              'p': Colors.purple,
-            },
-            backgroundColors: const {
-              'r': Colors.redAccent,
-              'o': Colors.orange,
-              'y': Colors.amber,
-              'g': Colors.green,
-              't': Colors.teal,
-              'b': Colors.blue,
-              'p': Colors.purple,
-            },
+    return DynamicColorBuilder(
+      builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+        final lightScheme =
+            lightDynamic ?? ColorScheme.fromSeed(seedColor: Colors.redAccent);
+        final darkScheme =
+            (darkDynamic ??
+                    ColorScheme.fromSeed(
+                      seedColor: Colors.redAccent,
+                      brightness: Brightness.dark,
+                    ))
+                .copyWith(brightness: Brightness.dark);
+        TodoColorTheme todoColorTheme = TodoColorTheme(
+          primaryColors: {
+            'r': Colors.redAccent,
+            'o': Colors.orange,
+            'y': Colors.amber,
+            'g': Colors.green,
+            't': Colors.teal,
+            'b': Colors.blue,
+            'p': Colors.purple,
+          },
+          accentColors: const {
+            'r': Colors.redAccent,
+            'o': Colors.orange,
+            'y': Colors.amber,
+            'g': Colors.green,
+            't': Colors.teal,
+            'b': Colors.blue,
+            'p': Colors.purple,
+          },
+          backgroundColors: const {
+            'r': Colors.redAccent,
+            'o': Colors.orange,
+            'y': Colors.amber,
+            'g': Colors.green,
+            't': Colors.teal,
+            'b': Colors.blue,
+            'p': Colors.purple,
+          },
+        );
+        return MaterialApp(
+          themeMode: ThemeMode.system,
+          navigatorObservers: [routeObserver],
+          title: 'Flutter Demo',
+          theme: ThemeData(
+            textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 18)),
+            colorScheme: lightScheme,
+            useMaterial3: true,
+            extensions: [todoColorTheme],
           ),
-        ],
-      ),
-      home: ListsOverview(todoLists, routeObserver),
+          darkTheme: ThemeData(
+            textTheme: TextTheme(bodyMedium: TextStyle(fontSize: 18)),
+            colorScheme: darkScheme,
+            useMaterial3: true,
+            extensions: [todoColorTheme],
+          ),
+          home: ListsOverview(todoLists, routeObserver),
+        );
+      },
     );
   }
 }

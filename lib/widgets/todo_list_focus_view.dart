@@ -9,6 +9,7 @@
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:routines/main.dart';
 import 'package:routines/models/todo_list.dart';
 
 class TodoListFocusView extends StatefulWidget {
@@ -110,104 +111,119 @@ class _TodoListFocusViewState extends State<TodoListFocusView> {
     PageController pageController = PageController(
       initialPage: widget.initialPage,
     );
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.arrow_back),
-                ),
-                Expanded(child: Container()),
-                IconButton(
-                  onPressed: _currentPage == 0
-                      ? null
-                      : () {
-                          if (_currentPage != 0) {
-                            widget.todoList.reset();
-                            pageController.animateToPage(
-                              0,
-                              duration: Duration(milliseconds: 200),
-                              curve: Curves.ease,
-                            );
-                          }
-                        },
-                  tooltip: 'Restart Routine',
-                  icon: Icon(Icons.restart_alt),
-                ),
-                IconButton(
-                  onPressed: _currentPage == 0
-                      ? null
-                      : () {
-                          if (_currentPage != 0) {
-                            widget.todoList.setItemChecked(
-                              _currentPage - 1,
-                              false,
-                            );
-                            pageController.animateToPage(
-                              _currentPage - 1,
-                              duration: Duration(milliseconds: 200),
-                              curve: Curves.ease,
-                            );
-                          }
-                        },
-                  tooltip: 'Undo Check',
-                  icon: Icon(Icons.undo),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(
-                  begin: 0.0,
-                  end: (_currentPage) / widget.todoList.length,
-                ),
-                duration: Duration(milliseconds: 600),
-                curve: Curves.elasticOut,
-                builder: (context, value, _) => LinearProgressIndicator(
-                  value: value,
-                  borderRadius: BorderRadius.circular(8),
-                  minHeight: 16,
-                  color: Colors.redAccent,
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView(
-                physics: NeverScrollableScrollPhysics(),
-                controller: pageController,
+    return Theme(
+      data: Theme.of(context).copyWith(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Theme.of(
+            context,
+          ).extension<TodoColorTheme>()!.primaryColors[widget.todoList.color]!,
+          brightness: Theme.of(context).brightness,
+        ),
+      ),
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Row(
                 children: [
-                  for (int i = 0; i < widget.todoList.length; i++)
-                    FocusTodoItem(
-                      widget: widget,
-                      i: i,
-                      onCompleted: () {
-                        pageController.animateToPage(
-                          _currentPage + 1,
-                          duration: Duration(milliseconds: 200),
-                          curve: Curves.ease,
-                        );
-                        widget.todoList.setItemChecked(i, true);
-                      },
-                    ),
-                  RoutineCompletedPage(() {
-                    pageController.animateToPage(
-                      0,
-                      duration: Duration(milliseconds: 200),
-                      curve: Curves.ease,
-                    );
-                    widget.todoList.reset();
-                  }, widget.todoList.reset),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.arrow_back),
+                  ),
+                  Expanded(child: Container()),
+                  IconButton(
+                    onPressed: _currentPage == 0
+                        ? null
+                        : () {
+                            if (_currentPage != 0) {
+                              widget.todoList.reset();
+                              pageController.animateToPage(
+                                0,
+                                duration: Duration(milliseconds: 200),
+                                curve: Curves.ease,
+                              );
+                            }
+                          },
+                    tooltip: 'Restart Routine',
+                    icon: Icon(Icons.restart_alt),
+                  ),
+                  IconButton(
+                    onPressed: _currentPage == 0
+                        ? null
+                        : () {
+                            if (_currentPage != 0) {
+                              widget.todoList.setItemChecked(
+                                _currentPage - 1,
+                                false,
+                              );
+                              pageController.animateToPage(
+                                _currentPage - 1,
+                                duration: Duration(milliseconds: 200),
+                                curve: Curves.ease,
+                              );
+                            }
+                          },
+                    tooltip: 'Undo Check',
+                    icon: Icon(Icons.undo),
+                  ),
                 ],
-                onPageChanged: (value) => setState(() {
-                  _currentPage = value;
-                }),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: 0.0,
+                    end: (_currentPage) / widget.todoList.length,
+                  ),
+                  duration: Duration(milliseconds: 600),
+                  curve: Curves.elasticOut,
+                  builder: (context, value, _) => LinearProgressIndicator(
+                    color: Theme.of(context)
+                        .extension<TodoColorTheme>()!
+                        .primaryColors[widget.todoList.color],
+                    value: value,
+                    borderRadius: BorderRadius.circular(8),
+                    minHeight: 16,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: PageView(
+                  physics: NeverScrollableScrollPhysics(),
+                  controller: pageController,
+                  children: [
+                    for (int i = 0; i < widget.todoList.length; i++)
+                      FocusTodoItem(
+                        widget: widget,
+                        i: i,
+                        onCompleted: () {
+                          pageController.animateToPage(
+                            _currentPage + 1,
+                            duration: Duration(milliseconds: 200),
+                            curve: Curves.ease,
+                          );
+                          widget.todoList.setItemChecked(i, true);
+                        },
+                      ),
+                    RoutineCompletedPage(() {
+                      pageController.animateToPage(
+                        0,
+                        duration: Duration(milliseconds: 200),
+                        curve: Curves.ease,
+                      );
+                      widget.todoList.reset();
+                    }, widget.todoList.reset),
+                  ],
+                  onPageChanged: (value) => setState(() {
+                    _currentPage = value;
+                  }),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

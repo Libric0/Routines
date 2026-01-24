@@ -12,6 +12,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:routines/main.dart';
 import 'package:routines/models/todo_list.dart';
 import 'package:routines/widgets/todo_list_focus_view.dart';
 
@@ -98,45 +99,55 @@ class _TodoListFlexViewState extends State<TodoListFlexView> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).canvasColor,
-        title: Text(widget.todoList.title),
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              icon: Icon(Icons.print),
-              // ignore: avoid_print, I ask for debug mode
-              onPressed: () => print(widget.todoList),
-            ),
-          IconButton(
-            onPressed: () => setState(() {
-              inEditMode = !inEditMode;
-            }),
-            icon: Icon(inEditMode ? Icons.check_box_outlined : Icons.edit),
-          ),
-          IconButton(
-            onPressed: () => setState(() {
-              widget.todoList.reset();
-            }),
-            icon: Icon(Icons.restart_alt),
-          ),
-          IconButton(
-            onPressed: widget.todoList.isEmpty
-                ? null
-                : () {
-                    lastOpenedFromPageRoute = true;
-                    TodoListFocusView.openFocusView(context, widget.todoList);
-                  },
-            icon: Icon(Icons.center_focus_weak),
-          ),
-        ],
+    return Theme(
+      data: Theme.of(context).copyWith(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Theme.of(
+            context,
+          ).extension<TodoColorTheme>()!.primaryColors[widget.todoList.color]!,
+          brightness: Theme.of(context).brightness,
+        ),
       ),
-      body: SafeArea(child: TodoListListView(widget.todoList, inEditMode)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showNewTaskDialog,
-        tooltip: 'New Task',
-        child: const Icon(Icons.add),
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).canvasColor,
+          title: Text(widget.todoList.title),
+          actions: [
+            if (kDebugMode)
+              IconButton(
+                icon: Icon(Icons.print),
+                // ignore: avoid_print, I ask for debug mode
+                onPressed: () => print(widget.todoList),
+              ),
+            IconButton(
+              onPressed: () => setState(() {
+                inEditMode = !inEditMode;
+              }),
+              icon: Icon(inEditMode ? Icons.check_box_outlined : Icons.edit),
+            ),
+            IconButton(
+              onPressed: () => setState(() {
+                widget.todoList.reset();
+              }),
+              icon: Icon(Icons.restart_alt),
+            ),
+            IconButton(
+              onPressed: widget.todoList.isEmpty
+                  ? null
+                  : () {
+                      lastOpenedFromPageRoute = true;
+                      TodoListFocusView.openFocusView(context, widget.todoList);
+                    },
+              icon: Icon(Icons.center_focus_weak),
+            ),
+          ],
+        ),
+        body: SafeArea(child: TodoListListView(widget.todoList, inEditMode)),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _showNewTaskDialog,
+          tooltip: 'New Task',
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -311,8 +322,9 @@ class _TodoFlexItemWidgetState extends State<TodoFlexItemWidget> {
               child: Checkbox(
                 value: widget.todoList[widget.index].checked,
                 onChanged: (val) => {},
-
-                activeColor: Theme.of(context).primaryColor,
+                activeColor: Theme.of(context)
+                    .extension<TodoColorTheme>()!
+                    .primaryColors[widget.todoList.color],
               ),
             ),
             Expanded(child: Text(widget.todoList[widget.index].content)),

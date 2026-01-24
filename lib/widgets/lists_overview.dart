@@ -10,8 +10,10 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:emoji_selector/emoji_selector.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -117,8 +119,6 @@ class _ListsOverviewState extends State<ListsOverview> with RouteAware {
       } else if (jsonData is Map<String, dynamic>) {
         TodoList list = TodoList.fromJson(jsonData);
         box.add(list);
-        print('json $jsonString');
-        print('list ${list.toJson()}');
         widget.todoLists.add(list);
         setState(() {});
       } else {
@@ -252,7 +252,6 @@ class _ListsOverviewState extends State<ListsOverview> with RouteAware {
                       setState(() {
                         color = value!;
                       }),
-                      print('yeah'),
                     },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -366,7 +365,7 @@ class _ListsOverviewState extends State<ListsOverview> with RouteAware {
       ),
       body: SafeArea(
         child: GridView.count(
-          crossAxisCount: 2,
+          crossAxisCount: (MediaQuery.of(context).size.width / 200).floor(),
           childAspectRatio: 1.3,
           children: [
             for (int i = 0; i < widget.todoLists.length; i++)
@@ -444,9 +443,25 @@ class _ListsOverviewGridTileState extends State<ListsOverviewGridTile> {
                       Ink(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: Theme.of(context).canvasColor,
+                          color: HSLColor.fromColor(Theme.of(context).cardColor)
+                              .withLightness(
+                                min(
+                                  HSLColor.fromColor(
+                                        Theme.of(context).cardColor,
+                                      ).lightness *
+                                      1.3,
+                                  1.0,
+                                ),
+                              )
+                              .toColor(),
                           boxShadow: [
-                            BoxShadow(offset: Offset(0, 0), blurRadius: 5),
+                            BoxShadow(
+                              offset: Offset(0, 0),
+                              blurRadius: 5,
+                              color: Theme.of(
+                                context,
+                              ).shadowColor.withAlpha(200),
+                            ),
                           ],
                         ),
                         child: Padding(
@@ -473,12 +488,9 @@ class _ListsOverviewGridTileState extends State<ListsOverviewGridTile> {
                                                 .primaryColors[widget
                                                 .todoList
                                                 .color],
-                                        backgroundColor: Color.fromRGBO(
-                                          220,
-                                          220,
-                                          220,
-                                          1,
-                                        ),
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).shadowColor.withAlpha(80),
                                       ),
                                 ),
                               ),
