@@ -9,20 +9,24 @@
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:routines/hive/hive_registrar.g.dart';
 import 'package:routines/models/todo_list.dart';
-import 'package:routines/widgets/lists_overview.dart';
+import 'package:routines/widgets/main_menu.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 void main() async {
   await Hive.initFlutter();
   Hive.registerAdapters();
 
-  Box hiveBox = await Hive.openBox('routines');
+  Box routinesBox = await Hive.openBox('routines');
+
   List<TodoList> todoLists = [
-    for (dynamic key in hiveBox.keys) hiveBox.get(key),
+    for (dynamic key in routinesBox.keys) routinesBox.get(key),
   ];
+
+  Box categoriesBox = await Hive.openBox('categories');
   runApp(MyApp(todoLists));
 }
 
@@ -134,7 +138,7 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
             extensions: [todoColorTheme],
           ),
-          home: ListsOverview(todoLists, routeObserver),
+          home: MainMenu(todoLists, routeObserver),
         );
       },
     );

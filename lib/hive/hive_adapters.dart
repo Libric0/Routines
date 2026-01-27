@@ -8,8 +8,13 @@
 //
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:routines/models/todo_category.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:routines/models/todo_list.dart';
 
-@GenerateAdapters([AdapterSpec<TodoItem>(), AdapterSpec<TodoList>()])
+@GenerateAdapters([
+  AdapterSpec<TodoItem>(),
+  AdapterSpec<TodoList>(),
+  AdapterSpec<TodoCategory>(),
+])
 part 'hive_adapters.g.dart';

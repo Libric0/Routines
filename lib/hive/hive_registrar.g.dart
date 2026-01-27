@@ -7,6 +7,7 @@ import 'package:routines/hive/hive_adapters.dart';
 
 extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
+    registerAdapter(TodoCategoryAdapter());
     registerAdapter(TodoItemAdapter());
     registerAdapter(TodoListAdapter());
   }
@@ -14,6 +15,7 @@ extension HiveRegistrar on HiveInterface {
 
 extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
+    registerAdapter(TodoCategoryAdapter());
     registerAdapter(TodoItemAdapter());
     registerAdapter(TodoListAdapter());
   }

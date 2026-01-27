@@ -18,7 +18,7 @@ class TodoItemAdapter extends TypeAdapter<TodoItem> {
     };
     return TodoItem(
       fields[0] as String,
-      checked: fields[1] == null ? false : fields[1] as bool,
+      checked: fields[2] == null ? false : fields[2] as bool,
     );
   }
 
@@ -28,7 +28,7 @@ class TodoItemAdapter extends TypeAdapter<TodoItem> {
       ..writeByte(2)
       ..writeByte(0)
       ..write(obj.content)
-      ..writeByte(1)
+      ..writeByte(2)
       ..write(obj.checked);
   }
 
@@ -58,13 +58,14 @@ class TodoListAdapter extends TypeAdapter<TodoList> {
       fields[1] as String,
       fields[2] as String,
       (fields[3] as List).cast<TodoItem>(),
+      categories: (fields[4] as List?)?.cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, TodoList obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.title)
       ..writeByte(1)
@@ -72,7 +73,9 @@ class TodoListAdapter extends TypeAdapter<TodoList> {
       ..writeByte(2)
       ..write(obj.color)
       ..writeByte(3)
-      ..write(obj.items);
+      ..write(obj.items)
+      ..writeByte(4)
+      ..write(obj.categories);
   }
 
   @override
@@ -82,6 +85,46 @@ class TodoListAdapter extends TypeAdapter<TodoList> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is TodoListAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class TodoCategoryAdapter extends TypeAdapter<TodoCategory> {
+  @override
+  final typeId = 3;
+
+  @override
+  TodoCategory read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return TodoCategory(
+      name: fields[0] as String,
+      color: fields[1] == null ? 'r' : fields[1] as String,
+      icon: fields[2] == null ? '🗃️' : fields[2] as String,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, TodoCategory obj) {
+    writer
+      ..writeByte(3)
+      ..writeByte(0)
+      ..write(obj.name)
+      ..writeByte(1)
+      ..write(obj.color)
+      ..writeByte(2)
+      ..write(obj.icon);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TodoCategoryAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
