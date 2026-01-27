@@ -18,6 +18,7 @@ import 'package:emoji_selector/emoji_selector.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_ce/hive_ce.dart';
+import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import 'package:routines/main.dart';
 import 'package:routines/models/todo_list.dart';
 import 'package:routines/widgets/todo_list_flex_view.dart';
@@ -364,9 +365,38 @@ class _ListsOverviewState extends State<ListsOverview> with RouteAware {
         ],
       ),
       body: SafeArea(
-        child: GridView.count(
+        child: ReorderableGridView.count(
+          dragWidgetBuilderV2: DragWidgetBuilderV2(
+            isScreenshotDragWidget: false,
+            builder: (index, child, screenshot) => child,
+          ),
           crossAxisCount: (MediaQuery.of(context).size.width / 200).floor(),
           childAspectRatio: 1.3,
+          onReorder: (oldIndex, newIndex) {
+            TodoList objectAtOld = widget.todoLists.removeAt(oldIndex);
+            widget.todoLists.insert(newIndex, objectAtOld);
+            Box box = Hive.box('routines');
+            // Gives me a mapping [listIndex -> boxkey]
+            List<dynamic> boxKeys = box.keys.toList();
+            print(boxKeys);
+            for (
+              int i = min(oldIndex, newIndex);
+              i <= max(oldIndex, newIndex);
+              i++
+            ) {
+              box.delete(boxKeys[i]);
+            }
+            print(boxKeys);
+            for (
+              int i = min(oldIndex, newIndex);
+              i <= max(oldIndex, newIndex);
+              i++
+            ) {
+              box.put(boxKeys[i], widget.todoLists[i]);
+            }
+            print(box.keys.toList());
+            setState(() {});
+          },
           children: [
             for (int i = 0; i < widget.todoLists.length; i++)
               ListsOverviewGridTile(
@@ -375,6 +405,7 @@ class _ListsOverviewState extends State<ListsOverview> with RouteAware {
                 editList,
                 removeList,
                 saveList,
+                key: ValueKey(widget.todoLists[i]),
               ),
           ],
         ),

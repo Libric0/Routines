@@ -1,5 +1,5 @@
 name: routines
-description: "A new Flutter project."
+description: "An app to create routines (checklists you can repeat) and follow them through in a step-by-step manner. It helps me reduce planning effort and getting things done consistently. It can also be used to store and share step-by-step recipes!"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.2+1
+version: 1.0.3+1
 
 environment:
   sdk: ^3.10.7
@@ -39,6 +39,8 @@ dependencies:
   hive_ce: ^2.19.0
   hive_ce_flutter: ^2.3.4
   file_picker: ^10.3.8
+  dynamic_color: ^1.8.1
+  reorderable_grid_view: ^2.2.8
 
 dev_dependencies:
   
@@ -53,6 +55,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.10.5
   flutter_launcher_icons: "^0.14.4"
+  rename: ^3.1.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
