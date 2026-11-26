@@ -8,7 +8,7 @@
 //
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:routines/main.dart';
 import 'package:routines/models/todo_list.dart';
 

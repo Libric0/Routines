@@ -8,9 +8,8 @@
 //
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:routines/models/todo_category.dart';
+import 'package:uuid/uuid.dart';
 
 class TodoItem extends HiveObject {
   late String content;
@@ -43,13 +42,26 @@ class TodoList extends HiveObject {
   late String _icon;
   late String _color;
   late List<TodoItem> _items;
-  late List<String>? _categories;
+  late String _uuid;
+
+  TodoList(
+    String title,
+    String icon,
+    String color,
+    List<TodoItem> items, {
+    String? uuid,
+  }) {
+    _title = title;
+    _icon = icon;
+    _color = color;
+    _items = items;
+    _uuid = uuid ?? Uuid().v4();
+  }
 
   factory TodoList.fromJson(Map<String, dynamic> json) {
     String title = json['title'] as String? ?? '';
     String icon = json['icon'] as String? ?? '';
     String color = json['color'] as String? ?? '';
-    List<String> categories = json['categories'] as List<String>? ?? [];
     if (title.isEmpty) {
       title = 'Imported List';
     }
@@ -64,21 +76,7 @@ class TodoList extends HiveObject {
       ((json['items'] ?? []) as List<dynamic>)
           .map((e) => TodoItem.fromJson(e as Map<String, dynamic>))
           .toList(),
-      categories: categories,
     );
-  }
-  TodoList(
-    String title,
-    String icon,
-    String color,
-    List<TodoItem> items, {
-    List<String>? categories,
-  }) {
-    _title = title;
-    _icon = icon;
-    _color = color;
-    _items = items;
-    _categories = categories;
   }
 
   @override
@@ -91,10 +89,7 @@ class TodoList extends HiveObject {
     return ret;
   }
 
-  Map<String, dynamic> toJson({
-    bool includeCategories = false,
-    bool includeChecked = false,
-  }) {
+  Map<String, dynamic> toJson({bool includeChecked = false}) {
     return {
       'title': _title,
       'icon': _icon,
@@ -102,7 +97,6 @@ class TodoList extends HiveObject {
       'items': _items
           .map((item) => item.toJson(includeChecked: includeChecked))
           .toList(),
-      if (includeCategories) 'categories': _categories,
     };
   }
 
@@ -140,6 +134,8 @@ class TodoList extends HiveObject {
     _color = value;
     save();
   }
+
+  String get uuid => _uuid;
 
   List<TodoItem> get items => _items;
 
@@ -202,28 +198,6 @@ class TodoList extends HiveObject {
 
   void setItemContent(int index, String value) {
     _items[index].content = value;
-    save();
-  }
-
-  List<String> get categories => _categories ?? [];
-
-  void addToCategory(String catName) {
-    if (categories.contains(catName)) {
-      return;
-    }
-    Box categoriesBox = Hive.box('categories');
-    bool catExists = false;
-    for (TodoCategory cat in categoriesBox.values) {
-      if (cat.name == catName) {
-        catExists = true;
-        break;
-      }
-    }
-    if (!catExists) {
-      categoriesBox.add(TodoCategory(name: catName));
-    }
-    _categories ??= [];
-    _categories!.add(catName);
     save();
   }
 }

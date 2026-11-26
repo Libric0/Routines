@@ -14,9 +14,10 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:emoji_selector/emoji_selector.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
 import 'package:routines/main.dart';
@@ -27,9 +28,8 @@ import 'package:routines/widgets/todo_list_focus_view.dart';
 import 'package:routines/widgets/lists_overview.dart';
 
 class MainMenu extends StatefulWidget {
-  List<TodoList> todoLists;
   RouteObserver routeObserver;
-  MainMenu(this.todoLists, this.routeObserver, {super.key});
+  MainMenu(this.routeObserver, {super.key});
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -79,52 +79,35 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
         false;
     if (shouldRemove) {
       toRemove.delete();
-      widget.todoLists.remove(toRemove);
     }
   }
 
   Future<void> loadLists() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
+    List<PlatformFile> result = await FilePicker.pickFiles(
       dialogTitle: 'Pick .rc or .rr file',
       type: FileType.custom,
       allowedExtensions: ['rc', 'rr'],
     );
 
-    if (result == null || result.files.isEmpty) {
+    if (result.isEmpty) {
       print('nothing');
       return;
     }
     try {
-      Uint8List? bytes = result.files.first.bytes;
+      Uint8List bytes = await result.first.readAsBytes();
 
-      String jsonString;
-
-      if (bytes != null) {
-        jsonString = utf8.decode(bytes);
-      } else if (result.files.first.path != null) {
-        jsonString = await File(
-          result.files.first.path!,
-        ).readAsString(encoding: utf8);
-      } else {
-        throw Exception('No valid file data found');
-      }
+      String jsonString = utf8.decode(bytes);
 
       dynamic jsonData = jsonDecode(jsonString);
-      Box box = Hive.box('routines');
+      Box box = Hive.box<TodoList>('routines');
       if (jsonData is List) {
         List<TodoList> lists = jsonData
             .map((e) => TodoList.fromJson(e as Map<String, dynamic>))
             .toList();
-        widget.todoLists.addAll(lists);
-        for (int i = 0; i < lists.length; i++) {
-          box.add(lists[i]);
-        }
-        setState(() {});
+        box.addAll(lists);
       } else if (jsonData is Map<String, dynamic>) {
         TodoList list = TodoList.fromJson(jsonData);
         box.add(list);
-        widget.todoLists.add(list);
-        setState(() {});
       } else {
         throw Exception('Unexpected JSON format');
       }
@@ -135,46 +118,42 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
     }
   }
 
-  Future<void> saveLists() async {
-    List<Map<String, dynamic>> todoListsJson = widget.todoLists
-        .map((todoList) => todoList.toJson())
-        .toList();
+  Future<void> saveCollection() async {
+    List<Map<String, dynamic>> todoListsJson = Hive.box<TodoList>(
+      'routines',
+    ).values.toList().map((todoList) => todoList.toJson()).toList();
     String jsonString = jsonEncode(todoListsJson);
     Uint8List jsonBytes = utf8.encode(jsonString);
     try {
-      String? filePath = await FilePicker.platform.saveFile(
+      Uri? filePath = await FilePicker.saveFile(
+        fileName: 'routines.rc',
         bytes: jsonBytes,
         dialogTitle: 'Save Routines',
-        fileName: 'routines.rc',
-        type: FileType.custom,
-        allowedExtensions: ['rc'],
       );
       if (filePath == null) {
         // cancelled
         return;
       } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Routine Collection saved!')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Collection saved to ${filePath.toString()}')),
+        );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saving Routine Collection failed.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Saving Collection failed.')));
     }
   }
 
-  Future<void> saveList(TodoList list) async {
+  Future<void> saveRoutine(TodoList list) async {
     Map<String, dynamic> todoListJson = list.toJson();
     String jsonString = jsonEncode(todoListJson);
     Uint8List jsonBytes = utf8.encode(jsonString);
     try {
-      String? filePath = await FilePicker.platform.saveFile(
+      Uri? filePath = await FilePicker.saveFile(
         bytes: jsonBytes,
         dialogTitle: 'Save Routine',
         fileName: 'routine.rr',
-        type: FileType.custom,
-        allowedExtensions: ['rr'],
       );
       if (filePath == null) {
         // cancelled
@@ -230,9 +209,11 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
                           context: context,
                           builder: (context) => SizedBox(
                             height: 360,
-                            child: EmojiSelector(
-                              onSelected: (emoji) {
-                                setState(() => icon = emoji.char);
+                            child: EmojiPicker(
+                              onEmojiSelected: (category, emoji) {
+                                setState(() {
+                                  icon = emoji.emoji;
+                                });
                                 Navigator.of(context).pop();
                               },
                             ),
@@ -322,8 +303,7 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
     if (title.isNotEmpty) {
       if (existingList == null) {
         TodoList newList = TodoList(title, icon, color, []);
-        widget.todoLists.add(newList);
-        Box hiveBox = Hive.box('routines');
+        Box hiveBox = Hive.box<TodoList>('routines');
         hiveBox.add(newList);
       } else {
         existingList.edit(title: title, icon: icon, color: color);
@@ -346,7 +326,7 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
           PopupMenuButton(
             itemBuilder: (context) => [
               PopupMenuItem(
-                onTap: saveLists,
+                onTap: saveCollection,
                 child: Row(
                   children: [
                     Icon(Icons.save_as),
@@ -404,21 +384,21 @@ class _MainMenuState extends State<MainMenu> with RouteAware {
       ),
       body: PageView(
         controller: pageController,
-        physics: NeverScrollableScrollPhysics(),
+        onPageChanged: (value) => setState(() {
+          _currentIndex = value;
+        }),
         children: [
           ListsOverview(
-            widget.todoLists,
             widget.routeObserver,
             editList,
             removeList,
-            saveList,
+            saveRoutine,
           ),
           CategoryOverview(
-            widget.todoLists,
             widget.routeObserver,
             editList,
             removeList,
-            saveList,
+            saveRoutine,
           ),
         ],
       ),
@@ -473,7 +453,10 @@ class ColorfulGridTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Center(
-                          child: Text(icon, style: TextStyle(fontSize: 50)),
+                          child: Text(
+                            icon,
+                            style: GoogleFonts.notoColorEmoji(fontSize: 50),
+                          ),
                         ),
                       ),
                       Ink(
@@ -556,6 +539,5 @@ class ColorfulGridTile extends StatelessWidget {
         ),
       ),
     );
-    ;
   }
 }

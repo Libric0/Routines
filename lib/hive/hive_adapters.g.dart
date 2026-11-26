@@ -58,7 +58,7 @@ class TodoListAdapter extends TypeAdapter<TodoList> {
       fields[1] as String,
       fields[2] as String,
       (fields[3] as List).cast<TodoItem>(),
-      categories: (fields[4] as List?)?.cast<String>(),
+      uuid: fields[5] as String?,
     );
   }
 
@@ -74,8 +74,8 @@ class TodoListAdapter extends TypeAdapter<TodoList> {
       ..write(obj.color)
       ..writeByte(3)
       ..write(obj.items)
-      ..writeByte(4)
-      ..write(obj.categories);
+      ..writeByte(5)
+      ..write(obj.uuid);
   }
 
   @override
@@ -103,19 +103,25 @@ class TodoCategoryAdapter extends TypeAdapter<TodoCategory> {
       name: fields[0] as String,
       color: fields[1] == null ? 'r' : fields[1] as String,
       icon: fields[2] == null ? '🗃️' : fields[2] as String,
+      uuid: fields[3] as String?,
+      todoLists: (fields[4] as List?)?.cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, TodoCategory obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
       ..write(obj.color)
       ..writeByte(2)
-      ..write(obj.icon);
+      ..write(obj.icon)
+      ..writeByte(3)
+      ..write(obj.uuid)
+      ..writeByte(4)
+      ..write(obj.todoLists);
   }
 
   @override

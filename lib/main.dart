@@ -9,9 +9,9 @@
 // You should have received a copy of the GNU General Public License along with Routines. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:routines/hive/hive_registrar.g.dart';
+import 'package:routines/models/todo_category.dart';
 import 'package:routines/models/todo_list.dart';
 import 'package:routines/widgets/main_menu.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
@@ -20,14 +20,10 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapters();
 
-  Box routinesBox = await Hive.openBox('routines');
+  await Hive.openBox<TodoList>('routines');
 
-  List<TodoList> todoLists = [
-    for (dynamic key in routinesBox.keys) routinesBox.get(key),
-  ];
-
-  Box categoriesBox = await Hive.openBox('categories');
-  runApp(MyApp(todoLists));
+  await Hive.openBox<TodoCategory>('categories');
+  runApp(MyApp());
 }
 
 @immutable
@@ -75,8 +71,7 @@ class TodoColorTheme extends ThemeExtension<TodoColorTheme> {
 }
 
 class MyApp extends StatelessWidget {
-  List<TodoList> todoLists;
-  MyApp(this.todoLists, {super.key});
+  MyApp({super.key});
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -138,7 +133,9 @@ class MyApp extends StatelessWidget {
             useMaterial3: true,
             extensions: [todoColorTheme],
           ),
-          home: MainMenu(todoLists, routeObserver),
+          builder: (context, child) =>
+              MaterialUiCompatibilityBridge(child: child!),
+          home: MainMenu(routeObserver),
         );
       },
     );

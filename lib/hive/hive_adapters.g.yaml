@@ -13,7 +13,7 @@ types:
         index: 2
   TodoList:
     typeId: 2
-    nextIndex: 5
+    nextIndex: 6
     fields:
       title:
         index: 0
@@ -23,11 +23,11 @@ types:
         index: 2
       items:
         index: 3
-      categories:
-        index: 4
+      uuid:
+        index: 5
   TodoCategory:
     typeId: 3
-    nextIndex: 3
+    nextIndex: 5
     fields:
       name:
         index: 0
@@ -35,3 +35,7 @@ types:
         index: 1
       icon:
         index: 2
+      uuid:
+        index: 3
+      todoLists:
+        index: 4

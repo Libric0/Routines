@@ -11,7 +11,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:routines/main.dart';
 import 'package:routines/models/todo_list.dart';
 import 'package:routines/widgets/todo_list_focus_view.dart';
@@ -19,11 +19,7 @@ import 'package:routines/widgets/todo_list_focus_view.dart';
 class TodoListFlexView extends StatefulWidget {
   final TodoList todoList;
   final RouteObserver routeObserver;
-  const TodoListFlexView(
-    TodoList this.todoList,
-    RouteObserver this.routeObserver, {
-    super.key,
-  });
+  const TodoListFlexView(this.todoList, this.routeObserver, {super.key});
 
   @override
   State<TodoListFlexView> createState() => _TodoListFlexViewState();
